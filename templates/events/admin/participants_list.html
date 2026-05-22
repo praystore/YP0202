@@ -1,0 +1,98 @@
+﻿{% extends 'events/base.html' %}
+
+{% block title %}Список участников{% endblock %}
+
+{% block content %}
+<div>
+    <div class="uk-flex uk-flex-between uk-flex-middle uk-margin-bottom">
+        <h1>
+            Список участников
+            {% if event %}
+                <small>мероприятия "{{ event.title }}"</small>
+            {% endif %}
+        </h1>
+        {% if not specific_event %}
+            <a href="{% url 'events:admin_dashboard' %}" class="uk-button uk-button-default">
+                <span uk-icon="arrow-left"></span> Назад
+            </a>
+        {% else %}
+            <a href="{% url 'events:admin_event_list' %}" class="uk-button uk-button-default">
+                <span uk-icon="arrow-left"></span> К мероприятиям
+            </a>
+        {% endif %}
+    </div>
+    
+    <div class="uk-card uk-card-default uk-card-body">
+        <form method="get" class="uk-margin-bottom">
+            <div class="uk-grid-small" uk-grid>
+                <div class="uk-width-expand">
+                    <input class="uk-input" type="text" name="search" placeholder="Поиск по имени, фамилии или email..." value="{{ search_query }}">
+                </div>
+                <div class="uk-width-auto">
+                    <button class="uk-button uk-button-primary" type="submit">
+                        <span uk-icon="search"></span> Поиск
+                    </button>
+                    {% if search_query %}
+                        <a href="?" class="uk-button uk-button-default">
+                            <span uk-icon="close"></span> Сброс
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="uk-overflow-auto uk-margin-top">
+        <table class="uk-table uk-table-striped uk-table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Участник</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Мероприятие</th>
+                    <th>Дата регистрации</th>
+                    <th>Статус</th>
+                 </tr>
+            </thead>
+            <tbody>
+                {% for registration in registrations %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ registration.participant.user.get_full_name }}</strong><br>
+                            <small>{{ registration.participant.user.username }}</small>
+                        </td>
+                        <td>{{ registration.participant.user.email }}</td>
+                        <td>{{ registration.participant.phone }}</td>
+                        <td>
+                            <a href="{% url 'events:event_detail' registration.event.pk %}">
+                                {{ registration.event.title }}
+                            </a>
+                        </td>
+                        <td>{{ registration.registration_date|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <span class="status-badge status-{{ registration.status }}">
+                                {{ registration.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="uk-text-center">
+                            <div class="uk-padding">
+                                <span uk-icon="icon: users; ratio: 2"></span>
+                                <p class="uk-margin-top">Нет зарегистрированных участников</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="uk-margin-top">
+        <p class="uk-text-muted">Всего участников: {{ registrations.count }}</p>
+    </div>
+</div>
+{% endblock %}

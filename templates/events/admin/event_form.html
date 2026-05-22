@@ -1,0 +1,134 @@
+﻿{% extends 'events/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="uk-flex uk-flex-center">
+    <div class="uk-width-2-3@m">
+        <div class="uk-card uk-card-default uk-card-body">
+            <h2 class="uk-card-title">{{ title }}</h2>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="uk-alert uk-alert-danger">
+                        <p>Пожалуйста, исправьте следующие ошибки:</p>
+                        <ul>
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ field.label }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Название мероприятия *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="text" name="title" value="{{ form.title.value|default:'' }}" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Описание *</label>
+                    <div class="uk-form-controls">
+                        <textarea class="uk-textarea" name="description" rows="6" required>{{ form.description.value|default:'' }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="uk-grid-small" uk-grid>
+                    <div class="uk-width-1-2@m">
+                        <div class="uk-margin">
+                            <label class="uk-form-label">Дата и время *</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" type="datetime-local" name="date" value="{{ form.date.value|date:'Y-m-d\TH:i'|default:'' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-width-1-2@m">
+                        <div class="uk-margin">
+                            <label class="uk-form-label">Место проведения *</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" type="text" name="location" value="{{ form.location.value|default:'' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="uk-grid-small" uk-grid>
+                    <div class="uk-width-1-3@m">
+                        <div class="uk-margin">
+                            <label class="uk-form-label">Максимум участников *</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" type="number" name="max_participants" value="{{ form.max_participants.value|default:'50' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-width-1-3@m">
+                        <div class="uk-margin">
+                            <label class="uk-form-label">Стоимость (руб.) *</label>
+                            <div class="uk-form-controls">
+                                <input class="uk-input" type="number" name="price" value="{{ form.price.value|default:'0' }}" step="100" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-width-1-3@m">
+                        <div class="uk-margin">
+                            <label class="uk-form-label">Статус *</label>
+                            <div class="uk-form-controls">
+                                <select class="uk-select" name="status">
+                                    <option value="planned" {% if form.status.value == 'planned' %}selected{% endif %}>Запланировано</option>
+                                    <option value="ongoing" {% if form.status.value == 'ongoing' %}selected{% endif %}>В процессе</option>
+                                    <option value="completed" {% if form.status.value == 'completed' %}selected{% endif %}>Завершено</option>
+                                    <option value="cancelled" {% if form.status.value == 'cancelled' %}selected{% endif %}>Отменено</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Спикеры</label>
+                    <div class="uk-form-controls">
+                        <select class="uk-select" name="speakers" multiple>
+                            {% for speaker in form.speakers.field.queryset %}
+                                <option value="{{ speaker.pk }}" {% if speaker.pk in form.speakers.value %}selected{% endif %}>{{ speaker.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="uk-text-muted">Удерживайте Ctrl для выбора нескольких спикеров</small>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Изображение</label>
+                    <div class="uk-form-controls">
+                        <div uk-form-custom="target: true">
+                            <input type="file" name="image" accept="image/*">
+                            <input class="uk-input uk-form-width-medium" type="text" placeholder="Выберите файл" disabled>
+                        </div>
+                        {% if form.instance.image %}
+                            <div class="uk-margin-small-top">
+                                <img src="{{ form.instance.image.url }}" style="max-height: 100px;">
+                                <label>
+                                    <input type="checkbox" name="image-clear"> Удалить
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <button type="submit" class="uk-button uk-button-primary">
+                        <span uk-icon="save"></span> Сохранить
+                    </button>
+                    <a href="{% url 'events:admin_event_list' %}" class="uk-button uk-button-default">
+                        <span uk-icon="close"></span> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

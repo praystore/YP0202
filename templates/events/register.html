@@ -1,0 +1,89 @@
+﻿{% extends 'events/base.html' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="uk-flex uk-flex-center">
+    <div class="uk-width-1-2@m">
+        <div class="uk-card uk-card-default uk-card-body">
+            <h2 class="uk-card-title uk-text-center">Регистрация нового пользователя</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="uk-alert uk-alert-danger">
+                        <p>Пожалуйста, исправьте следующие ошибки:</p>
+                        <ul>
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ field.label }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Имя пользователя *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="text" name="username" required>
+                        <small class="uk-text-muted">Обязательное поле. Только буквы, цифры и @/./+/-/_ .</small>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Имя *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="text" name="first_name" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Фамилия *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="text" name="last_name" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Email *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="email" name="email" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Телефон *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="tel" name="phone" placeholder="+7 (999) 123-45-67" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Пароль *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="password" name="password1" required>
+                        <small class="uk-text-muted">Пароль должен содержать не менее 8 символов</small>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <label class="uk-form-label">Подтверждение пароля *</label>
+                    <div class="uk-form-controls">
+                        <input class="uk-input" type="password" name="password2" required>
+                    </div>
+                </div>
+                
+                <div class="uk-margin">
+                    <button type="submit" class="uk-button uk-button-primary uk-width-1-1">Зарегистрироваться</button>
+                </div>
+            </form>
+            
+            <div class="uk-text-center">
+                <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войдите</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+﻿{% extends 'events/base.html' %}
+
+{% block title %}Мои регистрации{% endblock %}
+
+{% block content %}
+<h1 class="uk-heading-line uk-text-center"><span>Мои регистрации</span></h1>
+
+{% if registrations %}
+    <div class="uk-grid-match uk-child-width-1-2@m" uk-grid>
+        {% for registration in registrations %}
+            <div>
+                <div class="uk-card uk-card-default uk-card-hover">
+                    <div class="uk-card-header">
+                        <div class="uk-grid-small uk-flex-middle" uk-grid>
+                            <div class="uk-width-expand">
+                                <h3 class="uk-card-title">{{ registration.event.title }}</h3>
+                                <p class="uk-text-meta uk-margin-remove-top">
+                                    Зарегистрирован: {{ registration.registration_date|date:"d.m.Y H:i" }}
+                                </p>
+                            </div>
+                            <div class="uk-width-auto">
+                                <span class="status-badge status-{{ registration.status }}">
+                                    {{ registration.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-card-body">
+                        <ul class="uk-list">
+                            <li><span uk-icon="calendar"></span> {{ registration.event.date|date:"d.m.Y H:i" }}</li>
+                            <li><span uk-icon="location"></span> {{ registration.event.location }}</li>
+                            <li><span uk-icon="credit-card"></span> {{ registration.event.price }} руб.</li>
+                        </ul>
+                    </div>
+                    <div class="uk-card-footer">
+                        <a href="{% url 'events:event_detail' registration.event.pk %}" class="uk-button uk-button-primary uk-width-1-1">
+                            <span uk-icon="info"></span> Подробнее о мероприятии
+                        </a>
+                        {% if registration.event.status == 'planned' %}
+                            <form method="post" action="{% url 'events:cancel_registration' registration.event.pk %}" class="uk-margin-top">
+                                {% csrf_token %}
+                                <button type="submit" class="uk-button uk-button-danger uk-width-1-1">
+                                    <span uk-icon="close"></span> Отменить регистрацию
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="uk-card uk-card-default uk-card-body uk-text-center">
+        <span uk-icon="icon: file-text; ratio: 3" class="uk-margin-bottom"></span>
+        <h3>У вас пока нет регистраций</h3>
+        <p>Зарегистрируйтесь на мероприятия, чтобы они появились здесь</p>
+        <a href="{% url 'events:event_list' %}" class="uk-button uk-button-primary">
+            <span uk-icon="calendar"></span> Посмотреть мероприятия
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

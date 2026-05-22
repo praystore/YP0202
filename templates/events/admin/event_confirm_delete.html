@@ -1,0 +1,38 @@
+﻿{% extends 'events/base.html' %}
+
+{% block title %}Удаление мероприятия{% endblock %}
+
+{% block content %}
+<div class="uk-flex uk-flex-center">
+    <div class="uk-width-1-2@m">
+        <div class="uk-card uk-card-default uk-card-body">
+            <div class="uk-text-center">
+                <span uk-icon="icon: trash; ratio: 3" style="color: #e74c3c;"></span>
+                <h2 class="uk-card-title">Подтверждение удаления</h2>
+                <p class="uk-text-lead">Вы уверены, что хотите удалить мероприятие:</p>
+                <div class="uk-alert uk-alert-danger">
+                    <h3>"{{ event.title }}"</h3>
+                    <p>
+                        Дата: {{ event.date|date:"d.m.Y H:i" }}<br>
+                        Место: {{ event.location }}<br>
+                        Участников: {{ event.current_participants }}/{{ event.max_participants }}
+                    </p>
+                </div>
+                <p class="uk-text-danger">Это действие нельзя отменить! Все данные о регистрациях будут удалены.</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="uk-margin">
+                        <button type="submit" class="uk-button uk-button-danger">
+                            <span uk-icon="trash"></span> Да, удалить
+                        </button>
+                        <a href="{% url 'events:admin_event_list' %}" class="uk-button uk-button-default">
+                            <span uk-icon="close"></span> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
